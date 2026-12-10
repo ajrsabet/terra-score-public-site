@@ -241,8 +241,24 @@ p, li { color: var(--ts-ink-soft); font-size: var(--ts-font-size-body); font-wei
 .share-actions .button { min-height: 36px; padding: 7px 12px; font-size: 0.82rem; }
 .share-status { min-height: 1.4em; margin: 14px 0 0 !important; font-size: 0.82rem; }
 
-.updates-form { max-width: 640px; margin: 0; }
-.updates-form iframe { display: block; width: 100%; max-width: 100%; border: 0; }
+.contact-form { display: grid; max-width: 640px; gap: 8px; }
+.contact-form label { margin-top: 8px; font-weight: 700; }
+.contact-form label span { color: var(--ts-ink-soft); font-weight: 400; }
+.contact-form input, .contact-form textarea { width: 100%; border: 1px solid var(--ts-line); border-radius: var(--ts-radius-md); padding: 10px 12px; background: white; color: var(--ts-ink); }
+.contact-form textarea { resize: vertical; }
+.contact-form input:focus-visible, .contact-form textarea:focus-visible { outline: 2px solid var(--ts-ink-soft); outline-offset: 2px; }
+.contact-form p { margin: 8px 0; }
+.contact-form button { justify-self: start; }
+.contact-social { margin-bottom: 48px; }
+.contact-social h2 { margin-bottom: 16px; }
+.social-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.social-link { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--ts-radius-md); }
+.social-link svg { width: 28px; height: 28px; }
+.social-link:hover { background: var(--ts-surface-strong); }
+.social-link:focus-visible { outline: 2px solid var(--ts-ink-soft); outline-offset: 2px; }
+.social-link.linkedin { color: #0a66c2; }
+.social-link.facebook { color: #0866ff; }
+.social-link.instagram { color: #c13584; }
 
 @media (max-width: 900px) {
   .story-section { grid-template-columns: 1fr; }
