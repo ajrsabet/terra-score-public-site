@@ -249,7 +249,7 @@ p, li { color: var(--ts-ink-soft); font-size: var(--ts-font-size-body); font-wei
 .contact-form input:focus-visible, .contact-form textarea:focus-visible { outline: 2px solid var(--ts-ink-soft); outline-offset: 2px; }
 .contact-form p { margin: 8px 0; }
 .contact-form button { justify-self: start; }
-.contact-social { margin-top: 48px; }
+.contact-social { margin-bottom: 48px; }
 .contact-social h2 { margin-bottom: 16px; }
 
 @media (max-width: 900px) {
