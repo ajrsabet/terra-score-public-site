@@ -251,6 +251,14 @@ p, li { color: var(--ts-ink-soft); font-size: var(--ts-font-size-body); font-wei
 .contact-form button { justify-self: start; }
 .contact-social { margin-bottom: 48px; }
 .contact-social h2 { margin-bottom: 16px; }
+.social-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.social-link { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--ts-radius-md); }
+.social-link svg { width: 28px; height: 28px; }
+.social-link:hover { background: var(--ts-surface-strong); }
+.social-link:focus-visible { outline: 2px solid var(--ts-ink-soft); outline-offset: 2px; }
+.social-link.linkedin { color: #0a66c2; }
+.social-link.facebook { color: #0866ff; }
+.social-link.instagram { color: #c13584; }
 
 @media (max-width: 900px) {
   .story-section { grid-template-columns: 1fr; }
