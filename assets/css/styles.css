@@ -379,22 +379,18 @@ select { min-height: 40px; border: 1px solid var(--ts-line); border-radius: var(
 .category-section-title h2 { margin: 0; }
 .category-section-title .button.text { min-height: auto; padding: 2px 0; color: var(--ts-ink-soft); font-size: 0.8rem; font-weight: 800; }
 .comparison-row { padding-top: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--ts-line); }
-.comparison-row > div:first-child, .comparison-columns > div:first-child { position: sticky; left: 0; z-index: 1; background: white; }
-.comparison-row > div:first-child::after, .comparison-columns > div:first-child::after { position: absolute; top: 0; bottom: 0; left: 100%; width: 16px; background: inherit; content: ""; pointer-events: none; }
 .comparison-value { min-width: 0; }
 .comparison-value-name { display: none; }
 .comparison-row > div:first-child strong { font-size: 0.95rem; }
 .comparison-row p { margin: 0; }
 .comparison-row.assessment-category-summary-row { cursor: pointer; }
 .comparison-row.assessment-category-summary-row:hover { background: #edf4f8; }
-.comparison-row.assessment-category-summary-row:hover > div:first-child { background: #edf4f8; }
 .comparison-row.assessment-category-summary-row:focus-visible { outline: 2px solid var(--ts-ink-soft); outline-offset: -2px; }
 .category-expand-indicator { color: var(--ts-ink-soft); }
 .comparison-row.assessment-category-summary-row .bar-cell span { color: var(--ts-ink); font-size: 1.2rem; font-weight: 900; }
 .comparison-row.assessment-category-summary-row .linear { height: 12px; }
-.comparison-category-description { position: sticky; left: 0; z-index: 1; margin: 0; padding: 12px 24px; border-bottom: 1px solid var(--ts-line); background: #f6f9fb; font-size: 0.9rem; }
+.comparison-category-description { margin: 0; padding: 12px 24px; border-bottom: 1px solid var(--ts-line); background: #f6f9fb; font-size: 0.9rem; }
 .comparison-row.assessment-category-detail-row { background: #f6f9fb; }
-.comparison-row.assessment-category-detail-row > div:first-child { background: #f6f9fb; }
 .comparison-row.assessment-category-detail-row > div:first-child { padding-left: 20px; border-left: 2px solid var(--ts-surface-strong); }
 .comparison-row.assessment-category-detail-row > div:first-child strong { font-size: 0.86rem; }
 .comparison-row.assessment-category-detail-row .linear span { opacity: 0.5; }
@@ -469,8 +465,8 @@ hr { border: 0; border-top: 1px solid var(--ts-line); margin: 20px 0; }
 
 @media (max-width: 1020px) {
   .comparison-value-name { display: block; margin-bottom: 4px; color: var(--ts-ink-soft); font-size: 0.72rem; font-weight: 700; }
-  .comparison-scroll { scroll-snap-type: x mandatory; scroll-padding-left: 230px; }
-  .compare-product-card, .add-card { scroll-snap-align: start; }
+  .comparison-scroll { scroll-snap-type: x mandatory; scroll-padding-left: 24px; }
+  .comparison-columns > div:first-child, .compare-product-card, .add-card { scroll-snap-align: start; }
 }
 
 @media (max-width: 480px) {
@@ -488,8 +484,7 @@ hr { border: 0; border-top: 1px solid var(--ts-line); margin: 20px 0; }
   .comparison-shell { width: calc(100% - 32px); }
   .comparison-title h1 { font-size: 2rem; }
   .comparison-columns, .comparison-row { grid-template-columns: 120px repeat(var(--compare-columns), minmax(150px, 1fr)); gap: 12px; min-width: calc(120px + (var(--compare-columns) * 162px) + 32px); padding-left: 16px; padding-right: 16px; }
-  .comparison-row > div:first-child::after, .comparison-columns > div:first-child::after { width: 12px; }
-  .comparison-scroll { scroll-padding-left: 148px; }
+  .comparison-scroll { scroll-padding-left: 16px; }
   .comparison-category-description { padding: 12px 16px; }
   .comparison-section-title { padding: 14px 16px; font-size: 1.35rem; }
   .category-section-title h2 { font-size: 1.35rem; }
@@ -502,6 +497,4 @@ hr { border: 0; border-top: 1px solid var(--ts-line); margin: 20px 0; }
 @media (max-width: 360px) {
   .product-facts { grid-template-columns: 1fr; }
   .comparison-columns, .comparison-row { grid-template-columns: 104px repeat(var(--compare-columns), minmax(125px, 1fr)); gap: 8px; min-width: calc(104px + (var(--compare-columns) * 133px) + 32px); }
-  .comparison-row > div:first-child::after, .comparison-columns > div:first-child::after { width: 8px; }
-  .comparison-scroll { scroll-padding-left: 128px; }
 }
