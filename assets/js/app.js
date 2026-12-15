@@ -800,7 +800,6 @@ const myStuffProfile = {
 
 let selectedProductId =
   new URLSearchParams(window.location.search).get("product") || "ev-sedan";
-let scoreExpanded = false;
 let comparisonTab = "summary";
 let researchTab = "flows";
 let selectedNode = "Battery pack assembly";
@@ -923,11 +922,8 @@ function renderProductView() {
     </section>
     <section class="product-facts" aria-label="Product summary">${scoreTile("Retail / MSRP", product.retailCost, "Market purchase price", "retailCost")}${scoreTile("Extended impact cost", product.extendedImpactCost, "Partial estimate; wider costs not yet included", "extendedImpactCost")}${scoreTile("Total footprint", product.totalFootprint, "Absolute impact ledger", "footprint")}<article class="score-tile" data-info="confidence"><div><p class="caption uppercase">Confidence</p><h3>${product.confidence}%</h3></div><p>Evidence strength and completeness</p>${metricBar(product.confidence)}${infoButton("confidence")}</article></section>
     <section class="paper-card highlights"><h2>Product / impact highlights ${infoButton("highlights")}</h2><div>${product.highlights.map((highlight) => `<p>${highlight}</p>`).join("")}</div></section>
-    <section id="assessment-categories" class="metrics-panel paper-card" style="--product-color:${product.color}"><h2>Assessment categories ${infoButton("assessmentCategories")}</h2><p class="category-score-note">Illustrative demo values only. Legacy detail-metric groupings are display examples, not final taxonomy rules or approved assessment results. Governance is shown separately from the five impact accounts.</p><p class="category-hint">Select a category to explore its description and detail metrics.</p><div class="assessment-category-grid">${assessmentCategories.map((category, categoryIndex) => { const value = getAssessmentCategoryScore(product, category); return `<button class="assessment-category" type="button" data-category-index="${categoryIndex}" aria-haspopup="dialog"><div><strong>${category.name}</strong><span>${value}</span></div>${metricBar(value)}</button>`; }).join("")}</div><details class="metric-details" ${scoreExpanded ? "open" : ""}><summary>All detail metrics</summary><div class="assessment-detail-groups">${assessmentCategories.map((category) => `<section class="category-metric-group"><h3>${category.name}</h3><div class="metric-grid detailed-metrics">${category.metricIndices.map((index) => `<div class="metric-mini"><div><strong>${metricCategories[index]}</strong><span>${product.metrics[index]}</span></div>${metricBar(product.metrics[index])}</div>`).join("")}</div></section>`).join("")}</div></details></section>
+    <section id="assessment-categories" class="metrics-panel paper-card" style="--product-color:${product.color}"><h2>Assessment categories ${infoButton("assessmentCategories")}</h2><p class="category-score-note">Illustrative demo values only. Legacy detail-metric groupings are display examples, not final taxonomy rules or approved assessment results. Governance is shown separately from the five impact accounts.</p><p class="category-hint">Select a category to explore its description and detail metrics.</p><div class="assessment-category-grid">${assessmentCategories.map((category, categoryIndex) => { const value = getAssessmentCategoryScore(product, category); return `<button class="assessment-category" type="button" data-category-index="${categoryIndex}" aria-haspopup="dialog"><div><strong>${category.name}</strong><span>${value}</span></div>${metricBar(value)}</button>`; }).join("")}</div></section>
   `;
-  root.querySelector(".metric-details").addEventListener("toggle", (event) => {
-    scoreExpanded = event.currentTarget.open;
-  });
   wireCategoryDialog(product);
   wireInfoDialog();
 }
