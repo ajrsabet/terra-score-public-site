@@ -800,7 +800,6 @@ const myStuffProfile = {
 
 let selectedProductId =
   new URLSearchParams(window.location.search).get("product") || "ev-sedan";
-let scoreExpanded = false;
 let comparisonTab = "summary";
 let researchTab = "flows";
 let selectedNode = "Battery pack assembly";
@@ -919,20 +918,12 @@ function renderProductView() {
   root.innerHTML = `
     <section class="product-header paper-card" style="--product-color:${product.color}">
       <div class="product-title-wrap"><div class="product-icon">${product.icon}</div><div><p class="overline">Product profile</p><h1>${product.name}</h1><p>${product.subtitle}</p></div></div>
-      <button class="impact-score-card" type="button" id="score-toggle"><p class="caption">Prototype score</p><strong>${product.impactScore}</strong><span>Illustrative 0-100 demo value</span><button class="icon-button info" type="button" data-info="impactScore">i</button></button>
+      <div class="impact-score-card"><p class="caption">Prototype score</p><strong>${product.impactScore}</strong><span>Illustrative 0-100 demo value</span>${infoButton("impactScore")}<a href="#assessment-categories">Explore the assessment</a></div>
     </section>
-    <section class="metrics-panel paper-card"><h2>Assessment categories ${infoButton("assessmentCategories")}</h2><p class="category-score-note">Illustrative demo values only. Legacy detail-metric groupings are display examples, not final taxonomy rules or approved assessment results. Governance is shown separately from the five impact accounts.</p><div class="assessment-category-grid">${assessmentCategories.map((category, categoryIndex) => { const value = getAssessmentCategoryScore(product, category); return `<button class="assessment-category" type="button" data-category-index="${categoryIndex}" aria-haspopup="dialog"><div><strong>${category.name}</strong><span>${value}</span></div>${metricBar(value)}<p>${category.description}</p></button>`; }).join("")}</div><button class="button outlined metric-detail-toggle" type="button" id="metrics-detail-toggle">${scoreExpanded ? "Hide detail metrics" : "Show detail metrics"}</button>${scoreExpanded ? `<div class="assessment-detail-groups">${assessmentCategories.map((category) => `<section class="category-metric-group"><h3>${category.name}</h3><div class="metric-grid detailed-metrics">${category.metricIndices.map((index) => `<div class="metric-mini"><div><strong>${metricCategories[index]}</strong><span>${product.metrics[index]}</span></div>${metricBar(product.metrics[index])}</div>`).join("")}</div></section>`).join("")}</div>` : ""}</section>
-    <section class="mui-grid three">${scoreTile("Retail / MSRP", product.retailCost, "Market purchase price", "retailCost")}${scoreTile("Extended impact cost", product.extendedImpactCost, "Partial estimate; wider costs not yet included", "extendedImpactCost")}${scoreTile("Total footprint", product.totalFootprint, "Absolute impact ledger", "footprint")}</section>
-    <section class="product-lower-grid"><article class="score-tile" data-info="confidence"><div><p class="caption uppercase">Confidence</p><h3>${product.confidence}%</h3></div><p>Evidence strength and completeness</p>${metricBar(product.confidence)}${infoButton("confidence")}</article><article class="paper-card highlights"><p class="caption uppercase">Product / impact highlights ${infoButton("highlights")}</p><div>${product.highlights.map((highlight) => `<p>${highlight}</p>`).join("")}</div></article></section>
+    <section class="product-facts" aria-label="Product summary">${scoreTile("Retail / MSRP", product.retailCost, "Market purchase price", "retailCost")}${scoreTile("Extended impact cost", product.extendedImpactCost, "Partial estimate; wider costs not yet included", "extendedImpactCost")}${scoreTile("Total footprint", product.totalFootprint, "Absolute impact ledger", "footprint")}<article class="score-tile" data-info="confidence"><div><p class="caption uppercase">Confidence</p><h3>${product.confidence}%</h3></div><p>Evidence strength and completeness</p>${metricBar(product.confidence)}${infoButton("confidence")}</article></section>
+    <section class="paper-card highlights"><h2>Product / impact highlights ${infoButton("highlights")}</h2><div>${product.highlights.map((highlight) => `<p>${highlight}</p>`).join("")}</div></section>
+    <section id="assessment-categories" class="metrics-panel paper-card" style="--product-color:${product.color}"><h2>Assessment categories ${infoButton("assessmentCategories")}</h2><p class="category-score-note">Illustrative demo values only. Legacy detail-metric groupings are display examples, not final taxonomy rules or approved assessment results. Governance is shown separately from the five impact accounts.</p><p class="category-hint">Select a category to explore its description and detail metrics.</p><div class="assessment-category-grid">${assessmentCategories.map((category, categoryIndex) => { const value = getAssessmentCategoryScore(product, category); return `<button class="assessment-category" type="button" data-category-index="${categoryIndex}" aria-haspopup="dialog"><div><strong>${category.name}</strong><span>${value}</span></div>${metricBar(value)}</button>`; }).join("")}</div></section>
   `;
-  document.querySelector("#score-toggle").addEventListener("click", () => {
-    scoreExpanded = !scoreExpanded;
-    renderProductView();
-  });
-  document.querySelector("#metrics-detail-toggle").addEventListener("click", () => {
-    scoreExpanded = !scoreExpanded;
-    renderProductView();
-  });
   wireCategoryDialog(product);
   wireInfoDialog();
 }
@@ -1040,6 +1031,7 @@ const comparisonDetailTopics = {
   lifecycle: "lifecycleStages",
   evidence: "evidenceTrail",
 };
+let comparisonResizeHandler;
 
 function renderComparison() {
   const comparedProducts = comparedIds.map(getProduct);
@@ -1051,19 +1043,31 @@ function renderComparison() {
   );
   const root = document.querySelector("#comparison-view");
   if (!root) return;
+  const previousScroll = root.querySelector(".comparison-scroll")?.scrollLeft || 0;
+  const insightsOpen = root.querySelector("#comparison-insights")?.open || false;
+  const detailsOpen = root.querySelector("#comparison-deep-dive")?.open || false;
+  const focusedControl = document.activeElement?.dataset;
+  const focusSelector = focusedControl?.expandCategory !== undefined
+    ? `[data-expand-category="${focusedControl.expandCategory}"]`
+    : focusedControl?.compTab
+      ? `[data-comp-tab="${focusedControl.compTab}"]`
+      : document.activeElement?.id === "expand-all-categories"
+        ? "#expand-all-categories"
+        : null;
   const canAdd = comparedProducts.length < 4;
   const allCategoriesExpanded =
     expandedComparisonCategories.size === assessmentCategories.length;
   const row = (label, caption, renderValue, className = "", categoryIndex = null) =>
-    `<div class="comparison-row ${className}"${categoryIndex === null ? "" : ` data-expand-category="${categoryIndex}" role="button" tabindex="0" aria-expanded="${expandedComparisonCategories.has(categoryIndex)}"`}><div><strong>${label}</strong>${caption ? `<p>${caption}</p>` : ""}</div>${comparedProducts.map(renderValue).join("")}${canAdd ? "<div></div>" : ""}</div>`;
+    `<div class="comparison-row ${className}"${categoryIndex === null ? "" : ` data-expand-category="${categoryIndex}" role="button" tabindex="0" aria-expanded="${expandedComparisonCategories.has(categoryIndex)}"`}><div><strong>${label}</strong>${caption ? `<p>${caption}</p>` : ""}</div>${comparedProducts.map((product) => `<div class="comparison-value"><span class="comparison-value-name">${product.shortName}</span>${renderValue(product)}</div>`).join("")}${canAdd ? "<div></div>" : ""}</div>`;
   root.innerHTML = `<div class="category-switch">${Object.keys(categoryDefaults)
     .map(
       (categoryId) =>
         `<button class="tab ${categoryId === category ? "active" : ""}" data-compare-category="${categoryId}">${categoryLabels[categoryId]}</button>`,
     )
     .join("")}</div>
-  <div class="comparison-scroll" style="--compare-columns:${comparedProducts.length + (canAdd ? 1 : 0)}">
-    <div class="comparison-columns"><div></div>${comparedProducts.map((product) => `<article class="compare-product-card ${product.id === winner.id ? "winner" : ""}" style="--product-color:${product.color}"><span class="product-icon">${product.icon}</span><div><h2>${product.shortName}</h2>${product.id === winner.id ? '<span class="chip small">Highest prototype score</span>' : ""}<p>${product.name}</p>${comparedProducts.length > 2 ? `<button class="text-button" data-remove="${product.id}">Remove</button>` : ""}</div></article>`).join("")}${canAdd ? `<article class="add-card"><span class="add-circle">+</span><strong>Add product</strong>${compareAddSelectHtml(category, comparedIds)}<button class="button contained" id="add-compare">Add to compare</button></article>` : ""}</div>
+  <p class="comparison-scroll-hint">Scroll sideways to compare products. Select a category for its detail metrics.</p>
+  <div class="comparison-scroll" tabindex="0" aria-label="Product comparison table" style="--compare-columns:${comparedProducts.length + (canAdd ? 1 : 0)}">
+    <div class="comparison-columns"><div></div>${comparedProducts.map((product) => `<article class="compare-product-card ${product.id === winner.id ? "winner" : ""}" style="--product-color:${product.color}"><span class="product-icon">${product.icon}</span><div><h2>${product.shortName}</h2>${product.name !== product.shortName ? `<p>${product.name}</p>` : ""}${comparedProducts.length > 2 ? `<button class="text-button" data-remove="${product.id}" aria-label="Remove ${product.name}">Remove</button>` : ""}</div></article>`).join("")}${canAdd ? `<article class="add-card"><span class="add-circle">+</span><strong>Add product</strong>${compareAddSelectHtml(category, comparedIds)}<button class="button contained" id="add-compare">Add to compare</button></article>` : ""}</div>
     <h2 class="comparison-section-title">Prototype comparison ${infoButton("comparisonScore")}</h2>
     ${row(`Prototype score ${infoButton("impactScore")}`, "Illustrative 0-100 demo value", (product) => `<div><strong class="big-score" style="color:${scoreColor(product.impactScore)}">${product.impactScore}</strong></div>`)}
     ${row(`Retail / MSRP ${infoButton("retailCost")}`, "Market purchase price", (product) => `<div><strong>${product.retailCost}</strong></div>`)}
@@ -1072,9 +1076,13 @@ function renderComparison() {
     ${row(`Confidence ${infoButton("confidence")}`, "Evidence strength and completeness", (product) => `<div><strong>${product.confidence}%</strong>${metricBar(product.confidence)}</div>`)}
     <div class="comparison-section-title category-section-title"><h2>Assessment categories ${infoButton("assessmentCategories")}</h2><button class="button text" type="button" id="expand-all-categories">${allCategoriesExpanded ? "Collapse all" : "Expand all"}</button></div>
     <p class="category-score-note">Illustrative demo values only. Legacy detail-metric groupings are display examples, not final taxonomy rules or approved assessment results. Governance is shown separately from the five impact accounts.</p>
-    ${assessmentCategories.map((category, categoryIndex) => { const expanded = expandedComparisonCategories.has(categoryIndex); return row(category.name, category.description, (product) => { const value = getAssessmentCategoryScore(product, category); return `<div class="bar-cell">${metricBar(value)}<span>${value}</span></div>`; }, "assessment-category-summary-row", categoryIndex) + (expanded ? category.metricIndices.map((metricIndex) => row(metricCategories[metricIndex], "Illustrative detail metric", (product) => `<div class="bar-cell">${metricBar(product.metrics[metricIndex])}<span>${product.metrics[metricIndex]}</span></div>`, "assessment-category-detail-row")).join("") : ""); }).join("")}
-    <h2 class="comparison-section-title">Practical insights</h2>
+    ${assessmentCategories.map((category, categoryIndex) => { const expanded = expandedComparisonCategories.has(categoryIndex); return row(`${category.name} <span class="category-expand-indicator" aria-hidden="true">${expanded ? "−" : "+"}</span>`, "", (product) => { const value = getAssessmentCategoryScore(product, category); return `<div class="bar-cell">${metricBar(value)}<span>${value}</span></div>`; }, "assessment-category-summary-row", categoryIndex) + (expanded ? `<p class="comparison-category-description">${category.description}</p>` + category.metricIndices.map((metricIndex) => row(metricCategories[metricIndex], "Illustrative detail metric", (product) => `<div class="bar-cell">${metricBar(product.metrics[metricIndex])}<span>${product.metrics[metricIndex]}</span></div>`, "assessment-category-detail-row")).join("") : ""); }).join("")}
+    <details id="comparison-insights" class="comparison-disclosure" ${insightsOpen ? "open" : ""}>
+    <summary>Practical insights</summary>
     ${insightRows.map(([label, values]) => row(label, "", (product) => `<div><p>${values[product.id]}</p></div>`)).join("")}
+    </details>
+    <details id="comparison-deep-dive" class="comparison-disclosure" ${detailsOpen ? "open" : ""}>
+    <summary>Explore lifecycle and evidence</summary>
     <div class="tabs">${[
       ["summary", "Impact drivers"],
       ["lifecycle", "Lifecycle layers"],
@@ -1087,8 +1095,11 @@ function renderComparison() {
       )
       .join("")}${comparisonDetailTopics[comparisonTab] ? infoButton(comparisonDetailTopics[comparisonTab]) : ""}</div>
     <div class="comparison-detail">${renderComparisonDetail(comparedProducts, row, category)}</div>
+    </details>
   </div>
   `;
+  root.querySelector(".comparison-scroll").scrollLeft = previousScroll;
+  if (focusSelector) root.querySelector(focusSelector)?.focus({ preventScroll: true });
   root.querySelectorAll("[data-remove]").forEach((button) =>
     button.addEventListener("click", () => {
       comparedIds = comparedIds.filter((id) => id !== button.dataset.remove);
@@ -1162,10 +1173,12 @@ function syncStickyComparisonScroll() {
   comparisonScroll.addEventListener("scroll", () => {
     stickyScroll.scrollLeft = comparisonScroll.scrollLeft;
   });
-  stickyScroll.addEventListener("scroll", () => {
+  stickyScroll.onscroll = () => {
     comparisonScroll.scrollLeft = stickyScroll.scrollLeft;
-  });
-  window.addEventListener("resize", updateVisibility, { once: true });
+  };
+  if (comparisonResizeHandler) window.removeEventListener("resize", comparisonResizeHandler);
+  comparisonResizeHandler = updateVisibility;
+  window.addEventListener("resize", comparisonResizeHandler);
 }
 
 function renderComparisonDetail(comparedProducts, row, category) {
