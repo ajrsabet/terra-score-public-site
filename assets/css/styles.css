@@ -465,8 +465,6 @@ hr { border: 0; border-top: 1px solid var(--ts-line); margin: 20px 0; }
 
 @media (max-width: 1020px) {
   .comparison-value-name { display: block; margin-bottom: 4px; color: var(--ts-ink-soft); font-size: 0.72rem; font-weight: 700; }
-  .comparison-scroll { scroll-snap-type: x mandatory; scroll-padding-left: 24px; }
-  .comparison-columns > div:first-child, .compare-product-card, .add-card { scroll-snap-align: start; }
 }
 
 @media (max-width: 480px) {
@@ -484,7 +482,6 @@ hr { border: 0; border-top: 1px solid var(--ts-line); margin: 20px 0; }
   .comparison-shell { width: calc(100% - 32px); }
   .comparison-title h1 { font-size: 2rem; }
   .comparison-columns, .comparison-row { grid-template-columns: 120px repeat(var(--compare-columns), minmax(150px, 1fr)); gap: 12px; min-width: calc(120px + (var(--compare-columns) * 162px) + 32px); padding-left: 16px; padding-right: 16px; }
-  .comparison-scroll { scroll-padding-left: 16px; }
   .comparison-category-description { padding: 12px 16px; }
   .comparison-section-title { padding: 14px 16px; font-size: 1.35rem; }
   .category-section-title h2 { font-size: 1.35rem; }
