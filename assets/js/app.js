@@ -1160,21 +1160,41 @@ function syncStickyComparisonScroll() {
   const stickySpacer = document.querySelector(".sticky-x-scroll-spacer");
   if (!comparisonScroll || !stickyScroll || !stickySpacer) return;
 
+  let expectedTableScroll = null;
+  let expectedBarScroll = null;
+  const syncPosition = (source, target) => {
+    const sourceMax = source.scrollWidth - source.clientWidth;
+    const targetMax = target.scrollWidth - target.clientWidth;
+    return sourceMax > 0 ? (source.scrollLeft / sourceMax) * targetMax : 0;
+  };
   const updateVisibility = () => {
     stickySpacer.style.width = `${comparisonScroll.scrollWidth}px`;
     stickyScroll.classList.toggle(
       "is-visible",
       comparisonScroll.scrollWidth > comparisonScroll.clientWidth,
     );
+    expectedBarScroll = syncPosition(comparisonScroll, stickyScroll);
+    stickyScroll.scrollLeft = expectedBarScroll;
   };
 
   updateVisibility();
-  stickyScroll.scrollLeft = comparisonScroll.scrollLeft;
   comparisonScroll.addEventListener("scroll", () => {
-    stickyScroll.scrollLeft = comparisonScroll.scrollLeft;
+    if (expectedTableScroll !== null && Math.abs(comparisonScroll.scrollLeft - expectedTableScroll) < 1) {
+      expectedTableScroll = null;
+      return;
+    }
+    expectedTableScroll = null;
+    expectedBarScroll = syncPosition(comparisonScroll, stickyScroll);
+    stickyScroll.scrollLeft = expectedBarScroll;
   });
   stickyScroll.onscroll = () => {
-    comparisonScroll.scrollLeft = stickyScroll.scrollLeft;
+    if (expectedBarScroll !== null && Math.abs(stickyScroll.scrollLeft - expectedBarScroll) < 1) {
+      expectedBarScroll = null;
+      return;
+    }
+    expectedBarScroll = null;
+    expectedTableScroll = syncPosition(stickyScroll, comparisonScroll);
+    comparisonScroll.scrollLeft = expectedTableScroll;
   };
   if (comparisonResizeHandler) window.removeEventListener("resize", comparisonResizeHandler);
   comparisonResizeHandler = updateVisibility;
